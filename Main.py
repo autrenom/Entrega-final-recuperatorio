@@ -1,28 +1,16 @@
+
 from Funciones import *
 from Inputs import *
 import os
-
-# participantes = crear_array(6,"")
-# matriz_calificaciones = crear_matriz(6,3,0)
 
 participantes = [
     "Juan Perez",
     "Ana Gomez",
     "Lucas Fernandez",
-    "Mariana Gomez",
+    "Mariana Lopez",
     "Pedro Alvarez",
     "Sofia Ruiz"
 ]
-
-
-# matriz_calificaciones = [
-#    [7, 8, 9],
-#    [5, 6, 6],
-#    [9, 9, 10],
-#    [4, 5, 4],
-#    [10, 9, 10],
-#    [8, 8, 8]
-# ]
 
 #MAS DE UN JURADO ESTRICTO
 # matriz_calificaciones = [
@@ -34,50 +22,75 @@ participantes = [
 #     [5, 5, 6]    
 # ]
 
-# #EMPATE
+#EMPATE
 matriz_calificaciones = [
-    [7, 8, 9],   
+    [7, 8, 1],   
     [5, 6, 6],   
-    [9, 9, 9],   
+    [9, 9, 1],   
     [4, 4, 4],   
     [10, 8, 9],  
     [8, 8, 7]    
 ]
 
+# matriz_calificaciones = [
+#    [7, 8, 9],
+#    [5, 6, 6],
+#    [9, 9, 10],
+#    [4, 5, 4],
+#    [10, 9, 10],
+#    [8, 8, 8]
+# ]
 
-bandera_participantes = True 
+#participantes = crear_array(6,"")
+#matriz_calificaciones = crear_matriz(6,3,0)
+bandera_participantes = True
 bandera_calificaciones = True
-
 
 while True:
     mostrar_menu()
-    opcion = int(input("Su opcion: "))
-    while opcion > 9 or opcion < 1:
-        opcion = int(input("Reingrese su opcion (1-9): "))
+    opcion = ingresar_entero_en_rango("Su opción: ", 1, 9)
     if opcion == 1: 
         bandera_participantes = cargar_nombres(participantes)
-    elif opcion == 2 and bandera_participantes == True:
-        if cargar_calificaciones(matriz_calificaciones, participantes) == True:
-            print("Carga realizada con éxito.")
-            bandera_calificaciones = True
+    elif opcion == 2:
+        if bandera_participantes:
+            if cargar_calificaciones(matriz_calificaciones, participantes) == True:
+                print("Carga realizada con éxito.")
+                bandera_calificaciones = True
+            else:
+                print("Hubo un error en la carga.")
         else:
-            print("Hubo un error en la carga.")
-    elif opcion == 3 and bandera_calificaciones == True and bandera_participantes == True:
-        if mostrar_calificaciones(matriz_calificaciones,participantes) == False:
-            print("Error al mostrar las calificaciones")
-    elif opcion == 4 and bandera_participantes == True and bandera_calificaciones == True:
-        filtrar_participantes_promedio(matriz_calificaciones, participantes, 4)
-    elif opcion == 5 and bandera_participantes == True and bandera_calificaciones == True:
-        filtrar_participantes_promedio(matriz_calificaciones, participantes, 8)
-    elif opcion == 6 and bandera_calificaciones == True:
-        if jurado_mas_estricto(matriz_calificaciones) == False:
-            print("No fue posible identificar al jurado más estricto.")
-    elif opcion == 7 and bandera_participantes == True and bandera_calificaciones == True:
-        if mostrar_ganador(matriz_calificaciones, participantes) == False:
-            print("No fue posible determinar al ganador.")
-    elif opcion == 8 and bandera_participantes == True and bandera_calificaciones == True:
-        texto = input("Ingrese apellido o parte del apellido a buscar: ")
-        buscar_por_apellido(participantes, matriz_calificaciones, texto)
+            print("\nError: primero debe cargar los participantes.\n")
+    elif opcion == 3:
+        if bandera_participantes and bandera_calificaciones:
+            mostrar_calificaciones(matriz_calificaciones, participantes)
+        else:
+            print("\nError: primero debe cargar participantes y calificaciones.\n")
+    elif opcion == 4:
+        if bandera_participantes and bandera_calificaciones:
+            filtrar_participantes_promedio(matriz_calificaciones, participantes, 4)
+        else:
+            print("\nError: primero debe cargar participantes y calificaciones.\n")
+    elif opcion == 5:
+        if bandera_participantes and bandera_calificaciones:
+            filtrar_participantes_promedio(matriz_calificaciones, participantes, 8)
+        else:
+            print("\nError: primero debe cargar participantes y calificaciones.\n")
+    elif opcion == 6:
+        if bandera_calificaciones:
+            mostrar_jurado_mas_estricto(matriz_calificaciones)
+        else:
+            print("\nNo fue posible identificar al jurado más estricto.\n")
+    elif opcion == 7:
+        if bandera_participantes and bandera_calificaciones:
+            mostrar_ganador(matriz_calificaciones, participantes)
+        else:
+            print("\nNo fue posible identificar al ganador.\n")
+    elif opcion == 8:
+        if bandera_participantes and bandera_calificaciones:
+            texto = input("Ingrese apellido o parte del apellido a buscar: ")
+            buscar_por_apellido(participantes, matriz_calificaciones, texto)
+        else:
+            print("\nError al realizar la búsqueda.\n")
     elif opcion == 9:
         print("Saliendo...")
         break

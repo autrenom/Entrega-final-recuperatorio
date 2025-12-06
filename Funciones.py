@@ -27,11 +27,10 @@ def crear_array(cantidad_elementos:int,valor_inicial:any) -> list:
 
 
 
+#FUNCIONES DE CARGA
+
 def cargar_nombres(array_nombres: list) -> bool:
-    """
-    Carga los nombres y apellidos de los participantes en el array recibido.
-    Retorna True si se cargaron correctamente, False si hubo error.
-    """
+
     if type(array_nombres) == list and len(array_nombres) > 0:
         print("\nCarga de Participantes")
         for i in range(len(array_nombres)):
@@ -44,6 +43,7 @@ def cargar_nombres(array_nombres: list) -> bool:
         retorno = False
 
     return retorno
+
 
 def cargar_calificaciones(matriz_calificaciones:list, participantes:list) -> bool:
     retorno = False
@@ -58,6 +58,7 @@ def cargar_calificaciones(matriz_calificaciones:list, participantes:list) -> boo
     
     return retorno
 
+#MOSTRAR
 def mostrar_calificaciones(matriz_calificaciones:list, participantes:list) -> bool:
     retorno = False
     
@@ -68,44 +69,37 @@ def mostrar_calificaciones(matriz_calificaciones:list, participantes:list) -> bo
                 print("")  
                 retorno = True
     else:
-        print("Error: datos no válidos.")
+        print("Error: no hay datos cargados para mostrar.")
 
     return retorno
 
-def mostrar_calificacion(participantes:list, matriz_calificaciones:list, indice:int) -> None:
-    """
-    Muestra el nombre, apellido, las calificaciones de los jurados y el promedio.
-    """
-    nombre_apellido = participantes[indice]
+def mostrar_calificacion(participantes: list, matriz_calificaciones: list, indice: int) -> None:
+    mostrar_datos_participante(participantes[indice])
+    mostrar_notas_participante(matriz_calificaciones, indice)
 
-    nombre = ""
-    apellido = ""
-    espacio_encontrado = False
-    for c in nombre_apellido:
-        if c == " ":
-            espacio_encontrado = True
-        elif not espacio_encontrado:
-            nombre += c
-        else:
-            apellido += c
+    promedio = calcular_promedio_participante(matriz_calificaciones, indice)
+
+    print(f"Promedio: {promedio}")
+
+def mostrar_datos_participante(nombre_apellido: str) -> None:
+
+    nombre_apellido_separados = separar_nombre_apellido(nombre_apellido)
+    nombre = nombre_apellido_separados[0]
+    apellido = nombre_apellido_separados[1]
 
     print(f"Nombre: {nombre}")
     print(f"Apellido: {apellido}")
 
-    # Mostrar notas de los 3 jurados y calcular promedio
-    acumulador = 0
-    contador = 0
+def mostrar_notas_participante(matriz_calificaciones: list, fila: int) -> None:
+    for col in range(len(matriz_calificaciones[fila])):
+        print(f"Puntuacion Jurado {col + 1}: {matriz_calificaciones[fila][col]}")
 
-    for j in range(len(matriz_calificaciones[indice])):
-        calificacion = matriz_calificaciones[indice][j]
-        print(f"Puntuacion Jurado {j + 1} : {calificacion}")
-        acumulador = acumulador + calificacion
-        contador = contador + 1
-
-    promedio = calcular_promedio(acumulador, contador)
-    promedio_redondeado = round(promedio, 2)
-    print(f"Promedio de nota: {promedio_redondeado}/10")
-    
+#PROMEDIOS
+def obtener_total(lista: list) -> int:
+    total = 0
+    for i in range(len(lista)):
+        total += lista[i]
+    return total
 
 def calcular_promedio(acumulador:int | float, contador: int,mensaje_error:str = "ERROR") -> float | int | str:
     if contador != 0:
@@ -118,31 +112,32 @@ def calcular_promedio(acumulador:int | float, contador: int,mensaje_error:str = 
         
     return promedio
 
+def calcular_promedio_participante(matriz: list, fila: int) -> float:
+    total = obtener_total(matriz[fila])
+    cantidad = len(matriz[fila])
+
+    promedio = calcular_promedio(total, cantidad)
+    promedio_redondeado = round(promedio, 2)
+
+    return promedio_redondeado
+
 
 #FILTROS
 
-def filtrar_participantes_promedio(matriz_calificaciones:list, participantes:list, promedio_minimo:int | float) -> bool:
+def filtrar_participantes_promedio(matriz_calificaciones:list, participantes:list, promedio_minimo:float) -> bool:
     retorno = False
 
     if type(matriz_calificaciones) == list and len(matriz_calificaciones) > 0 and type(participantes) == list and len(participantes) > 0:
 
-        print(f"\n Participantes con promedio mayor a {promedio_minimo} \n")
+        print(f"\nParticipantes con promedio mayor a {promedio_minimo}:\n")
 
         for fil in range(len(participantes)):
-            if type(matriz_calificaciones[fil]) == list:
-                acumulador = 0
-                contador = 0
-                for col in range(len(matriz_calificaciones[fil])):
-                    acumulador += matriz_calificaciones[fil][col]
-                    contador += 1
+            promedio = calcular_promedio_participante(matriz_calificaciones, fil)
 
-
-                promedio = calcular_promedio(acumulador, contador)
-
-                if promedio > promedio_minimo:
-                    mostrar_calificacion(participantes, matriz_calificaciones, fil)
-                    print("")
-                    retorno = True
+            if promedio > promedio_minimo:
+                mostrar_calificacion(participantes, matriz_calificaciones, fil)
+                print("")
+                retorno = True
 
         if retorno == False:
             print(f"No hay participantes con promedio mayor a {promedio_minimo}.\n")
@@ -152,39 +147,25 @@ def filtrar_participantes_promedio(matriz_calificaciones:list, participantes:lis
 
     return retorno
 
-def jurado_mas_estricto(matriz_calificaciones: list) -> bool:
+
+def mostrar_jurado_mas_estricto(matriz_calificaciones: list) -> bool:
     retorno = False
 
     if type(matriz_calificaciones) == list and len(matriz_calificaciones) > 0:
 
-        # guardar promedios de cada jurado
-        promedios_jurados = crear_array(3, 0)  #[3,5,6]
+        promedios_jurados = crear_array(len(matriz_calificaciones[0]), 0)
 
-        # Recorro columnas (jurados)
-        for col in range(len(matriz_calificaciones[0])): 
-            acumulador = 0
-            contador = 0
-
-            # Recorro filas (participantes)
-            for fil in range(len(matriz_calificaciones)):
-                acumulador += matriz_calificaciones[fil][col]
-                contador += 1
-
-
-            # Calculo el promedio del jurado
-            promedio = calcular_promedio(acumulador, contador)
+        # Calcular promedio de cada jurado
+        for col in range(len(matriz_calificaciones[0])):
+            promedio = calcular_promedio_jurado(matriz_calificaciones, col)
             promedios_jurados[col] = promedio
 
-        # promedio más bajo
-        peor_promedio = promedios_jurados[0]
+        
+        peor_promedio = obtener_minimo(promedios_jurados)
 
-        for i in range(1, len(promedios_jurados)):
-            if promedios_jurados[i] < peor_promedio:
-                peor_promedio = promedios_jurados[i]
-
-     
         print("\nJurado(s) más estricto(s):\n")
 
+        # Mostrar todos los jurados que empatan
         for j in range(len(promedios_jurados)):
             if promedios_jurados[j] == peor_promedio:
                 print("Jurado", j + 1, "- Promedio:", round(peor_promedio, 2))
@@ -195,48 +176,65 @@ def jurado_mas_estricto(matriz_calificaciones: list) -> bool:
 
     return retorno
 
+def calcular_promedio_jurado(matriz: list, col: int) -> float:
+    valores = []
+    for fil in range(len(matriz)):
+        valores.append(matriz[fil][col])
+
+    total = obtener_total(valores)
+    cantidad = len(valores)
+    promedio = calcular_promedio(total, cantidad)
+    promedio_redondeado = round(promedio, 2)
+
+    return promedio_redondeado
+
+def obtener_minimo(lista: list) -> float:
+    minimo = lista[0]
+    for i in range(1, len(lista)):
+        if lista[i] < minimo:
+            minimo = lista[i]
+    return minimo
+
+def obtener_maximo(lista: list) -> float:
+    maximo = lista[0]
+    for i in range(1, len(lista)):
+        if lista[i] > maximo:
+            maximo = lista[i]
+    return maximo
+
+#MOSTRAR GANADOR
 
 def mostrar_ganador(matriz_calificaciones: list, participantes: list) -> bool:
     retorno = False
 
     if type(matriz_calificaciones) == list and len(matriz_calificaciones) > 0 and type(participantes) == list and len(participantes) > 0:
 
-        print("\n Ganador(es) del certamen \n")
+        print("\nGanador(es) del certamen:\n")
 
-        # Calcular promedios de cada participante
+        # array para almacenar los promedios
         promedios = crear_array(len(participantes), 0)
 
+        #promedio de cada participante
         for fil in range(len(participantes)):
-            acumulador = 0
-            contador = 0
-
-            for col in range(len(matriz_calificaciones[fil])):
-                acumulador += matriz_calificaciones[fil][col]
-                contador += 1
-
-            promedio = calcular_promedio(acumulador, contador)
+            promedio = calcular_promedio_participante(matriz_calificaciones, fil)
             promedios[fil] = promedio
 
-        # Encontrar el promedio más alto
-        mayor_promedio = promedios[0]
-        for i in range(1, len(promedios)):
-            if promedios[i] > mayor_promedio:
-                mayor_promedio = promedios[i]
+        
+        mayor_promedio = obtener_maximo(promedios)
 
-        # Contar cuántos empatan
+        # Contar si hay empates
         cantidad_ganadores = 0
         for i in range(len(promedios)):
             if promedios[i] == mayor_promedio:
                 cantidad_ganadores += 1
 
-        # Mostrar ganadores
+        # Mostrar todos los ganadores
         for i in range(len(promedios)):
             if promedios[i] == mayor_promedio:
                 mostrar_calificacion(participantes, matriz_calificaciones, i)
                 print("")
                 retorno = True
 
-        # Si hay empate
         if cantidad_ganadores > 1:
             print("Hay un empate. Todavía no hay un ganador definitivo.")
 
@@ -246,6 +244,8 @@ def mostrar_ganador(matriz_calificaciones: list, participantes: list) -> bool:
     return retorno
 
 
+#BUSCAR POR APELLIDO
+
 def buscar_por_apellido(participantes: list, matriz_calificaciones: list, texto_buscado: str) -> bool:
     retorno = False
 
@@ -253,31 +253,20 @@ def buscar_por_apellido(participantes: list, matriz_calificaciones: list, texto_
 
         print("\n Resultados de la búsqueda \n")
 
-        texto_buscado = texto_buscado.lower()
+        texto_buscado = convertir_a_minuscula(texto_buscado)
 
         encontre = False
 
         for i in range(len(participantes)):
 
-            # separo apellido 
-            nombre_apellido = participantes[i]
-            nombre = ""
-            apellido = ""
-            espacio_encontrado = False
-
-            for c in nombre_apellido:
-                if c == " ":
-                    espacio_encontrado = True
-                elif not espacio_encontrado:
-                    nombre += c
-                else:
-                    apellido += c.lower()
+            partes = separar_nombre_apellido(participantes[i])
+            apellido = partes[1]
+            apellido = convertir_a_minuscula(apellido)
 
             # Coincidencia  
             coincide = True
             if len(texto_buscado) > len(apellido):
                 coincide = False  # si lo buscado es más largo que el apellido no se puede hacer
-
             else:
                 for k in range(len(texto_buscado)):
                     if texto_buscado[k] != apellido[k]:
@@ -285,7 +274,7 @@ def buscar_por_apellido(participantes: list, matriz_calificaciones: list, texto_
                         break
 
             # Si coincide me muestra los datos
-            if coincide == True:
+            if coincide:
                 mostrar_calificacion(participantes, matriz_calificaciones, i)
                 print("")
                 encontre = True
@@ -299,3 +288,17 @@ def buscar_por_apellido(participantes: list, matriz_calificaciones: list, texto_
         print("No es posible realizar la búsqueda: faltan datos.")
 
     return retorno
+
+def convertir_a_minuscula(palabra: str) -> str:
+    palabra_en_minuscula = ""
+
+    for c in palabra:
+        codigo = ord(c)
+
+        # convertir sumando 32
+        if 65 <= codigo <= 90:
+            codigo += 32
+
+        palabra_en_minuscula += chr(codigo)
+
+    return palabra_en_minuscula

@@ -1,14 +1,4 @@
-#funciones de validación e ingreso de datos.
-
-
 def ingresar_nombre_apellido(mensaje: str) -> str:
-    """
-    Pide un nombre y apellido, validando:
-    - Que tenga un solo espacio
-    - Que nombre y apellido tengan al menos 3 letras
-    - Que no tenga números ni símbolos
-    Devuelve el nombre y apellido válidos como string.
-    """
     while True:
         nombre_apellido = input(mensaje)
 
@@ -20,26 +10,18 @@ def ingresar_nombre_apellido(mensaje: str) -> str:
 
         if contador_espacios != 1:
             print("Error: debe ingresar solo un nombre y un apellido separados por un espacio.")
-            continue #similar al break, cuando algo está mal → para repetir la carga.
+            continue 
 
-        # Separa nombre y apellido
-        nombre = ""
-        apellido = ""
-        espacio_encontrado = False
-        for c in nombre_apellido:
-            if c == " ":
-                espacio_encontrado = True
-            elif not espacio_encontrado:
-                nombre += c
-            else:
-                apellido += c
+        nombre_apellido_separados = separar_nombre_apellido(nombre_apellido)
+        nombre = nombre_apellido_separados[0]
+        apellido = nombre_apellido_separados[1]
 
-        # Validar longitud mínima
+        
         if len(nombre) < 3 or len(apellido) < 3:
             print("Error: El nombre y el apellido deben tener al menos 3 letras.")
             continue
 
-        # Validar que no haya números ni símbolos
+        # ni números ni símbolos
         es_valido = True
         for c in nombre_apellido:
             codigo = ord(c)
@@ -53,14 +35,48 @@ def ingresar_nombre_apellido(mensaje: str) -> str:
 
         return nombre_apellido
 
+
+def separar_nombre_apellido(nombre_apellido: str) -> list:
+    nombre = ""
+    apellido = ""
+    espacio_encontrado = False
+
+    for c in nombre_apellido:
+        if c == " ":
+            espacio_encontrado = True
+        elif not espacio_encontrado:
+            nombre += c
+        else:
+            apellido += c
+
+    return [nombre, apellido]
+
+
 def ingresar_entero_en_rango(mensaje: str, minimo: int, maximo: int) -> int:
-    """Pide un número entero entre 'minimo' y 'maximo'."""
+    """
+    Pide un número entero entre 'minimo' y 'maximo',
+    validando que solo se ingresen caracteres numéricos.
+    """
     while True:
-        try:
-            numero = int(input(mensaje))
-            if numero < minimo or numero > maximo:
-                print(f"Error: el número debe estar entre {minimo} y {maximo}.")
-                continue
-            return numero
-        except ValueError:
+        texto = input(mensaje)
+
+        # validar q se ingreso un numero
+        es_numero = True
+        for c in texto:
+            codigo = ord(c)
+            if not (48 <= codigo <= 57):   #0 a 9
+                es_numero = False
+                break
+
+        if es_numero == False or len(texto) == 0:
             print("Error: debe ingresar un número entero.")
+            continue
+
+        numero = int(texto)
+
+        # Validar rango
+        if numero < minimo or numero > maximo:
+            print(f"Error: el número debe estar entre {minimo} y {maximo}.")
+            continue
+
+        return numero
